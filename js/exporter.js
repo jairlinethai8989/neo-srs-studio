@@ -87,9 +87,11 @@
       '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
       '<style>\n' + cssText + '\n' +
+      'html, body { height: auto !important; min-height: 100vh; overflow-x: hidden; overflow-y: auto !important; display: block !important; }\n' +
       '.standalone-shell { min-height: 100vh; display: flex; flex-direction: column; }\n' +
-      '.standalone-body { padding: 24px; flex: 1; }\n' +
+      '.standalone-body { padding: 24px; flex: 1; overflow: visible; }\n' +
       '.view-hidden { display: none !important; }\n' +
+      '@media print { #pane-dev { display: none !important; } #pane-a4 { display: block !important; } .standalone-body { padding: 0 !important; } }\n' +
       '</style>\n' +
       '</head>\n' +
       '<body>\n' +
