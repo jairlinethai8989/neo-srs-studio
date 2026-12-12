@@ -825,8 +825,62 @@
       }
     });
 
-    // 6. Topbar Actions (New, Load Demo, Import/Export JSON, Export Dev HTML, Print Official PDF)
+    // 6. Topbar Menus, Theme Toggle & Actions
+    function closeAllMenus() {
+      Array.prototype.forEach.call(document.querySelectorAll('.menu-wrap.open'), function (m) {
+        m.classList.remove('open');
+        var b = m.querySelector('[data-menu-toggle]');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var toggleBtn = e.target.closest('[data-menu-toggle]');
+      if (toggleBtn) {
+        e.stopPropagation();
+        var menuId = toggleBtn.getAttribute('data-menu-toggle');
+        var wrap = document.getElementById(menuId);
+        var wasOpen = wrap && wrap.classList.contains('open');
+        closeAllMenus();
+        if (wrap && !wasOpen) {
+          wrap.classList.add('open');
+          toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (!e.target.closest('.menu-dropdown')) {
+        closeAllMenus();
+      }
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllMenus();
+    });
+
+    // Light / Dark Theme Toggle (persisted in localStorage)
+    var themeBtn = document.getElementById('btn-theme-toggle');
+    function applyTheme(theme) {
+      var isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      if (themeBtn && window.NeoSRS.Icons) {
+        themeBtn.innerHTML = window.NeoSRS.Icons.icon(isDark ? 'sun' : 'moon', 15);
+        themeBtn.title = isDark ? 'สลับเป็นโหมดสว่าง (Light Mode)' : 'สลับเป็นโหมดมืด (Dark Mode)';
+      }
+      try { localStorage.setItem('neo_srs_theme', isDark ? 'dark' : 'light'); } catch (_e) { /* ignore */ }
+    }
+    var initialTheme = 'light';
+    try { initialTheme = localStorage.getItem('neo_srs_theme') || 'light'; } catch (_e) { /* ignore */ }
+    applyTheme(initialTheme);
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+    }
+
     document.getElementById('btn-new-srs').addEventListener('click', function () {
+      closeAllMenus();
       app.project = State.createBlankProject();
       app.activeScreenId = null;
       renderFullEditor();
@@ -834,6 +888,7 @@
     });
 
     document.getElementById('btn-load-demo').addEventListener('click', function () {
+      closeAllMenus();
       app.project = Demo.createDemoProject();
       app.activeScreenId = app.project.screens[0].id;
       renderFullEditor();
@@ -841,26 +896,59 @@
     });
 
     document.getElementById('btn-export-html').addEventListener('click', function () {
+      closeAllMenus();
       Annotator.ensureScreenCrops(app.project).then(function () {
         Exporter.exportStandaloneDevHtml(app.project);
-        showToast('ดาวน์โหลดไฟล์ HTML แบบซูมรูปชัด 100% สำหรับส่งโปรแกรมเมอร์แล้ว');
+        showToast('ส่งออกไฟล์ HTML (สำหรับโปรแกรมเมอร์) เรียบร้อยแล้ว');
       });
     });
 
+    // Direct Print Button (sends A4 FM-SA-01-01 straight to printer)
+    var btnPrintDirect = document.getElementById('btn-print-direct');
+    if (btnPrintDirect) {
+      btnPrintDirect.addEventListener('click', function () {
+        closeAllMenus();
+        Annotator.ensureScreenCrops(app.project).then(function () {
+          document.getElementById('preview-a4-host').innerHTML = Renderer.renderOfficialA4Html(app.project);
+          Exporter.printOfficialPdf(app.project);
+        });
+      });
+    }
+
+    // Export PDF from Export Menu (switches to A4 preview first so user sees exact PDF pages + auto filename)
     document.getElementById('btn-print-pdf').addEventListener('click', function () {
+      closeAllMenus();
+      app.previewMode = 'a4';
+      btnModeA4.classList.add('active');
+      btnModeDev.classList.remove('active');
       Annotator.ensureScreenCrops(app.project).then(function () {
-        document.getElementById('preview-a4-host').innerHTML = Renderer.renderOfficialA4Html(app.project);
-        Exporter.printOfficialPdf(app.project);
+        document.getElementById('preview-dev-host').style.display = 'none';
+        var a4Host = document.getElementById('preview-a4-host');
+        a4Host.innerHTML = Renderer.renderOfficialA4Html(app.project);
+        a4Host.style.display = 'block';
+        showToast('เลือกปลายทางเป็น "Save as PDF" เพื่อบันทึกไฟล์ FM-SA-01-01');
+        setTimeout(function () { Exporter.printOfficialPdf(app.project); }, 180);
       });
     });
 
     document.getElementById('btn-save-json').addEventListener('click', function () {
+      closeAllMenus();
       Exporter.exportProjectJson(app.project);
       showToast('บันทึกไฟล์โปรเจกต์ (.neosrs.json) เรียบร้อยแล้ว');
     });
 
+    var btnExportJsonCopy = document.getElementById('btn-export-json-copy');
+    if (btnExportJsonCopy) {
+      btnExportJsonCopy.addEventListener('click', function () {
+        closeAllMenus();
+        Exporter.exportProjectJson(app.project);
+        showToast('ส่งออกไฟล์โปรเจกต์ (.neosrs.json) เรียบร้อยแล้ว');
+      });
+    }
+
     var jsonInput = document.getElementById('hidden-json-import');
     document.getElementById('btn-open-json').addEventListener('click', function () {
+      closeAllMenus();
       jsonInput.click();
     });
     jsonInput.addEventListener('change', function () {

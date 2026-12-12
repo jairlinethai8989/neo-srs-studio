@@ -97,19 +97,19 @@
       '<body>\n' +
       '<div class="standalone-shell">\n' +
       '  <header class="app-topbar">\n' +
-      '    <div class="brand-group">\n' +
-      '      <div class="brand-badge">n</div>\n' +
-      '      <div class="brand-titles">\n' +
-      '        <div class="brand-title">NEO Smart SRS — Interactive Spec <span class="brand-tag">' + esc(project.reqId) + '</span> <span class="brand-tag">' + esc(State.APP_VERSION || 'v1.1.0') + '</span></div>\n' +
-      '        <div class="brand-subtitle">ไฟล์สเปกความละเอียดต้นฉบับ 100% สำหรับโปรแกรมเมอร์ และเอกสาร ' + esc(project.docNo) + '</div>\n' +
+      '    <div class="topbar-left">\n' +
+      '      <div class="brand-group">\n' +
+      '        <div class="brand-badge">n</div>\n' +
+      '        <div class="brand-title">NEO SRS Spec <span class="brand-tag">' + esc(project.reqId) + '</span> <span class="brand-tag">' + esc(State.APP_VERSION || 'v1.2.0') + '</span></div>\n' +
       '      </div>\n' +
       '    </div>\n' +
       '    <div class="topbar-actions">\n' +
-      '      <div class="mode-tabs" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);">\n' +
-      '        <button type="button" class="mode-tab active" id="tab-dev"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> มุมมองโปรแกรมเมอร์ (ซูมชัด 100%)</button>\n' +
-      '        <button type="button" class="mode-tab" id="tab-a4" style="color:#cbd5e1;"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> เอกสาร FM-SA-01-01 (A4)</button>\n' +
+      '      <div class="mode-tabs">\n' +
+      '        <button type="button" class="mode-tab active" id="tab-dev"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> มุมมองโปรแกรมเมอร์</button>\n' +
+      '        <button type="button" class="mode-tab" id="tab-a4"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> เอกสาร FM-SA-01-01 (A4)</button>\n' +
       '      </div>\n' +
-      '      <button type="button" class="btn btn-primary" onclick="window.print()"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> พิมพ์ / บันทึก PDF (FM-SA-01-01)</button>\n' +
+      '      <button type="button" class="btn btn-icon-only" id="btn-standalone-theme" title="สลับโหมดสว่าง / มืด"><svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>\n' +
+      '      <button type="button" class="btn btn-secondary" onclick="window.print()"><svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> พิมพ์ A4</button>\n' +
       '    </div>\n' +
       '  </header>\n' +
       '  <main class="standalone-body">\n' +
@@ -145,8 +145,10 @@
       '  var tabA4 = document.getElementById("tab-a4");\n' +
       '  var paneDev = document.getElementById("pane-dev");\n' +
       '  var paneA4 = document.getElementById("pane-a4");\n' +
-      '  tabDev.onclick = function(){ tabDev.classList.add("active"); tabDev.style.color=""; tabA4.classList.remove("active"); tabA4.style.color="#cbd5e1"; paneDev.classList.remove("view-hidden"); paneA4.classList.add("view-hidden"); };\n' +
-      '  tabA4.onclick = function(){ tabA4.classList.add("active"); tabA4.style.color=""; tabDev.classList.remove("active"); tabDev.style.color="#cbd5e1"; paneA4.classList.remove("view-hidden"); paneDev.classList.add("view-hidden"); };\n' +
+      '  tabDev.onclick = function(){ tabDev.classList.add("active"); tabA4.classList.remove("active"); paneDev.classList.remove("view-hidden"); paneA4.classList.add("view-hidden"); };\n' +
+      '  tabA4.onclick = function(){ tabA4.classList.add("active"); tabDev.classList.remove("active"); paneA4.classList.remove("view-hidden"); paneDev.classList.add("view-hidden"); };\n' +
+      '  var thBtn = document.getElementById("btn-standalone-theme");\n' +
+      '  if(thBtn){ thBtn.onclick = function(){ var next = document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", next); }; }\n' +
       '  function toast(msg){ var t=document.getElementById("toast-box"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2400); }\n' +
       '  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }\n' +
       '  var lb={open:false,scale:1,tx:0,ty:0,showPins:true,drag:false,lx:0,ly:0,scr:null,prefix:"1.1"};\n' +

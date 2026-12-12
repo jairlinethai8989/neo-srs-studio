@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = 'v1.1.0';
+  var APP_VERSION = 'v1.2.0';
   var ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
   var MAX_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB per lossless screenshot
 
