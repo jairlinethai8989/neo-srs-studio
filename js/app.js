@@ -16,7 +16,11 @@
     previewMode: 'dev', // 'dev' | 'a4'
     activeScreenId: null,
     activePinKind: 'fix',
-    activeToolMode: 'box', // 'box' | 'arrow' | 'callout' | 'blur'
+    activeToolMode: 'box', // 'box' | 'rect' | 'arrow' | 'callout' | 'blur'
+    activeArrowHead: 'single', // 'single' | 'double' | 'none'
+    activeArrowLine: 'solid',  // 'solid' | 'dashed' | 'dotted'
+    activeRectFill: 'outline', // 'outline' | 'tinted' | 'solid'
+    selectedAnnoId: null,
     activeStampText: 'ลบปุ่มนี้',
     collapsedScreens: {},
     saveTimer: null
@@ -219,43 +223,87 @@
       }).join('');
 
       var ic = function (name, sz) { return Icons ? Icons.icon(name, sz || 13) : ''; };
-      var annoCount = (scr.annotations || []).length;
-      var stampBarHtml = app.activeToolMode === 'callout'
-        ? (
-            '<div class="stamp-bar">' +
-              '<div style="display:flex;align-items:center;gap:6px;">' +
-                '<input type="text" data-callout-draft="1" value="' + esc(app.activeStampText || '') + '" placeholder="พิมพ์ข้อความที่ต้องการวางบนรูป แล้วคลิกบนรูปได้เลย..." style="flex:1;padding:5px 9px;font-size:12.5px;">' +
-              '</div>' +
-              '<div class="stamp-chips-row">' +
-                '<span>คำสำเร็จรูป (หรือพิมพ์เองด้านบน • คลิกที่ป้ายบนรูปเพื่อแก้ไขข้อความได้):</span>' +
-                ['ลบปุ่มนี้', 'เพิ่มตรงนี้', 'ย้ายตำแหน่ง', 'ปรับขนาดให้เท่ากัน'].map(function (st) {
-                  var isAct = app.activeStampText === st;
-                  return '<button type="button" class="stamp-chip" data-stamp-text="' + esc(st) + '" style="' + (isAct ? 'border-color:#1d5bbf;color:#1d5bbf;background:#eff6ff;font-weight:600;' : '') + '">' + esc(st) + '</button>';
-                }).join('') +
-              '</div>' +
-            '</div>'
-          )
-        : '';
+      var annoList = scr.annotations || [];
+      var annoCount = annoList.length;
+      var selAnno = app.selectedAnnoId
+        ? annoList.filter(function (a) { return a.id === app.selectedAnnoId; })[0]
+        : null;
+
+      var subBarHtml = '';
+      if (app.activeToolMode === 'callout') {
+        subBarHtml =
+          '<div class="stamp-bar">' +
+            '<div style="display:flex;align-items:center;gap:6px;">' +
+              '<input type="text" data-callout-draft="1" value="' + esc(app.activeStampText || '') + '" placeholder="พิมพ์ข้อความที่ต้องการวางบนรูป แล้วคลิกบนรูปได้เลย..." style="flex:1;padding:5px 9px;font-size:12.5px;">' +
+            '</div>' +
+            '<div class="stamp-chips-row">' +
+              '<span>คำสำเร็จรูป (คลิกป้ายบนรูปเพื่อแก้ไขข้อความได้):</span>' +
+              ['ลบปุ่มนี้', 'เพิ่มตรงนี้', 'ย้ายตำแหน่ง', 'ปรับขนาดให้เท่ากัน'].map(function (st) {
+                var isAct = app.activeStampText === st;
+                return '<button type="button" class="stamp-chip" data-stamp-text="' + esc(st) + '" style="' + (isAct ? 'border-color:#1d5bbf;color:#1d5bbf;background:#eff6ff;font-weight:600;' : '') + '">' + esc(st) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+      } else if (app.activeToolMode === 'arrow' || (selAnno && selAnno.type === 'arrow')) {
+        var curHead = (selAnno && selAnno.type === 'arrow') ? (selAnno.headStyle || 'single') : app.activeArrowHead;
+        var curLine = (selAnno && selAnno.type === 'arrow') ? (selAnno.lineStyle || 'solid') : app.activeArrowLine;
+        subBarHtml =
+          '<div class="tool-subbar">' +
+            '<div class="tool-opt-group">' +
+              '<span class="tool-opt-label">หัวลูกศร:</span>' +
+              '<button type="button" class="tool-opt-btn' + (curHead === 'single' ? ' active' : '') + '" data-arrow-head="single">หัวเดียว</button>' +
+              '<button type="button" class="tool-opt-btn' + (curHead === 'double' ? ' active' : '') + '" data-arrow-head="double">สองหัว</button>' +
+              '<button type="button" class="tool-opt-btn' + (curHead === 'none' ? ' active' : '') + '" data-arrow-head="none">เส้นเปล่า</button>' +
+            '</div>' +
+            '<div class="tool-opt-group">' +
+              '<span class="tool-opt-label">ชนิดเส้น:</span>' +
+              '<button type="button" class="tool-opt-btn' + (curLine === 'solid' ? ' active' : '') + '" data-arrow-line="solid">เส้นทึบ</button>' +
+              '<button type="button" class="tool-opt-btn' + (curLine === 'dashed' ? ' active' : '') + '" data-arrow-line="dashed">เส้นประ</button>' +
+              '<button type="button" class="tool-opt-btn' + (curLine === 'dotted' ? ' active' : '') + '" data-arrow-line="dotted">เส้นจุด</button>' +
+            '</div>' +
+            (selAnno && selAnno.type === 'arrow'
+              ? '<div class="tool-opt-group">' +
+                  '<button type="button" class="tool-opt-btn" data-reset-curve="' + esc(selAnno.id) + '" data-scr-id="' + esc(scr.id) + '">ทำให้ตรง</button>' +
+                  '<button type="button" class="btn btn-danger-ghost btn-sm" style="height:24px;padding:0 6px;font-size:11px;" data-del-anno="' + esc(selAnno.id) + '">ลบลูกศร</button>' +
+                '</div>'
+              : '<span style="font-size:11px;color:var(--text-muted);">คลิกที่ลูกศรเพื่อดัดโค้งหรือแก้ไขภายหลังได้</span>') +
+          '</div>';
+      } else if (app.activeToolMode === 'rect' || (selAnno && selAnno.type === 'rect')) {
+        var curFill = (selAnno && selAnno.type === 'rect') ? (selAnno.fillMode || 'outline') : app.activeRectFill;
+        subBarHtml =
+          '<div class="tool-subbar">' +
+            '<div class="tool-opt-group">' +
+              '<span class="tool-opt-label">พื้นหลังกรอบเปล่า:</span>' +
+              '<button type="button" class="tool-opt-btn' + (curFill === 'outline' ? ' active' : '') + '" data-rect-fill="outline">กรอบใส</button>' +
+              '<button type="button" class="tool-opt-btn' + (curFill === 'tinted' ? ' active' : '') + '" data-rect-fill="tinted">โปร่งแสง</button>' +
+              '<button type="button" class="tool-opt-btn' + (curFill === 'solid' ? ' active' : '') + '" data-rect-fill="solid">กรอบทึบ</button>' +
+            '</div>' +
+            (selAnno && selAnno.type === 'rect'
+              ? '<button type="button" class="btn btn-danger-ghost btn-sm" style="height:24px;padding:0 6px;font-size:11px;" data-del-anno="' + esc(selAnno.id) + '">ลบกรอบนี้</button>'
+              : '<span style="font-size:11px;color:var(--text-muted);">ลากเพื่อวาดกรอบเปล่า (ไม่สร้างหัวข้อใหม่)</span>') +
+          '</div>';
+      }
 
       var imageStageHtml = hasImage
         ? (
             '<div class="anno-tool-row">' +
               '<div class="anno-tool-group">' +
-                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'box' ? ' active' : '') + '" data-tool-mode="box" title="ลากตีกรอบชี้จุด (ย้าย/ปรับขนาดได้)">' + ic('square') + ' กรอบชี้จุด</button>' +
-                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'arrow' ? ' active' : '') + '" data-tool-mode="arrow" title="ลากวาดลูกศรชี้ทิศทาง">' + ic('arrowUpRight') + ' ลูกศร</button>' +
+                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'box' ? ' active' : '') + '" data-tool-mode="box" title="ตีกรอบปักหมุดหัวข้อ 1.1.x พร้อมภาพขยาย">' + ic('pin') + ' ปักหมุดข้อ</button>' +
+                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'rect' ? ' active' : '') + '" data-tool-mode="rect" title="วาดกรอบเปล่า (ใส / โปร่งแสง / ทึบ)">' + ic('square') + ' กรอบเปล่า</button>' +
+                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'arrow' ? ' active' : '') + '" data-tool-mode="arrow" title="วาดลูกศร (ดัดโค้งและแก้ไขภายหลังได้)">' + ic('arrowUpRight') + ' ลูกศร</button>' +
                 '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'callout' ? ' active' : '') + '" data-tool-mode="callout" title="วางป้ายข้อความสั้น">' + ic('type') + ' ข้อความ</button>' +
-                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'blur' ? ' active' : '') + '" data-tool-mode="blur" title="ลากเบลอข้อมูลส่วนบุคคล (PDPA)">' + ic('shield') + ' เบลอ PDPA</button>' +
+                '<button type="button" class="anno-tool-btn' + (app.activeToolMode === 'blur' ? ' active' : '') + '" data-tool-mode="blur" title="ลากเบลอบังข้อมูลบนรูป">' + ic('eyeOff') + ' เบลอ</button>' +
               '</div>' +
               '<div class="anno-tool-group">' +
-                '<button type="button" class="anno-tool-btn' + (scr.spotlight ? ' spotlight-on' : '') + '" data-toggle-spotlight="' + esc(scr.id) + '" title="หรี่แสงพื้นหลังให้จุดที่กรอบสว่างเด่น">' + ic('sun') + ' Spotlight</button>' +
+                '<button type="button" class="anno-tool-btn' + (scr.spotlight ? ' spotlight-on' : '') + '" data-toggle-spotlight="' + esc(scr.id) + '" title="หรี่แสงพื้นหลังให้จุดที่ปักหมุดสว่างเด่น">' + ic('sun') + ' Spotlight</button>' +
                 (annoCount > 0
-                  ? '<button type="button" class="anno-tool-btn" data-undo-anno="' + esc(scr.id) + '" title="ลบลูกศร/ข้อความ/เบลอล่าสุด">' + ic('undo') + ' ย้อนกลับ (' + annoCount + ')</button>'
+                  ? '<button type="button" class="anno-tool-btn" data-undo-anno="' + esc(scr.id) + '" title="ลบลายเส้นล่าสุด">' + ic('undo') + ' ย้อนกลับ (' + annoCount + ')</button>'
                   : '') +
               '</div>' +
             '</div>' +
-            stampBarHtml +
+            subBarHtml +
             '<div class="annotator-toolbar">' +
-              '<span style="font-weight:600;color:#334155;">สี/ประเภท:</span>' +
+              '<span style="font-weight:600;color:var(--text-secondary);">สี / ประเภท:</span>' +
               '<div class="pin-type-group">' +
                 '<button type="button" class="pin-mode-btn' + (app.activePinKind === 'fix' ? ' active' : '') + '" data-set-kind="fix"><span class="dot-fix"></span>แก้ไข/ลบ</button>' +
                 '<button type="button" class="pin-mode-btn' + (app.activePinKind === 'add' ? ' active' : '') + '" data-set-kind="add"><span class="dot-add"></span>เพิ่มปุ่ม</button>' +
@@ -264,7 +312,7 @@
             '</div>' +
             '<div class="annotator-stage" data-stage-scr="' + esc(scr.id) + '" data-tool-mode="' + esc(app.activeToolMode) + '" data-active-kind="' + esc(app.activePinKind) + '">' +
               '<img src="' + esc(scr.imageDataUrl) + '" alt="Screenshot">' +
-              Annotator.renderScreenOverlayHtml(scr, clausePrefix, true, true) +
+              Annotator.renderScreenOverlayHtml(scr, clausePrefix, true, true, app.selectedAnnoId) +
             '</div>'
           )
         : (
@@ -317,12 +365,50 @@
       var scrObj = findScreen(scrId);
       if (!scrObj) return;
       Annotator.bindStageInteractions(stageEl, scrObj, {
-        onNewBox: function (box) { addPinToScreen(scrId, box); },
-        onNewArrow: function (ar) {
+        onNewBox: function (box) {
+          app.selectedAnnoId = null;
+          addPinToScreen(scrId, box);
+        },
+        onNewRect: function (box) {
           scrObj.annotations = scrObj.annotations || [];
-          scrObj.annotations.push({ id: State.uid('ar'), type: 'arrow', tone: app.activePinKind || 'fix', x1: ar.x1, y1: ar.y1, x2: ar.x2, y2: ar.y2 });
+          var newId = State.uid('rc');
+          scrObj.annotations.push({
+            id: newId,
+            type: 'rect',
+            tone: app.activePinKind || 'fix',
+            fillMode: app.activeRectFill || 'outline',
+            x: box.x,
+            y: box.y,
+            w: box.w,
+            h: box.h
+          });
+          app.selectedAnnoId = newId;
           renderScreenCards();
           refreshPreviewOnly();
+        },
+        onNewArrow: function (ar) {
+          scrObj.annotations = scrObj.annotations || [];
+          var newId = State.uid('ar');
+          scrObj.annotations.push({
+            id: newId,
+            type: 'arrow',
+            tone: app.activePinKind || 'fix',
+            headStyle: app.activeArrowHead || 'single',
+            lineStyle: app.activeArrowLine || 'solid',
+            x1: ar.x1,
+            y1: ar.y1,
+            x2: ar.x2,
+            y2: ar.y2,
+            cx: ar.cx,
+            cy: ar.cy
+          });
+          app.selectedAnnoId = newId;
+          renderScreenCards();
+          refreshPreviewOnly();
+        },
+        onSelectAnno: function (annoId) {
+          app.selectedAnnoId = (app.selectedAnnoId === annoId) ? null : annoId;
+          renderScreenCards();
         },
         onNewCallout: function (pt) {
           var text = (app.activeStampText || '').trim() || 'ปรับปรุงจุดนี้';
@@ -336,7 +422,7 @@
           scrObj.annotations.push({ id: State.uid('bl'), type: 'blur', x: box.x, y: box.y, w: box.w, h: box.h });
           renderScreenCards();
           refreshPreviewOnly();
-          showToast('บังข้อมูล PDPA เรียบร้อยแล้ว');
+          showToast('เพิ่มพื้นที่เบลอบนรูปเรียบร้อยแล้ว');
         },
         onMutate: function () {
           refreshPreviewOnly();
@@ -630,15 +716,72 @@
         var sc = card ? findScreen(card.getAttribute('data-card-scr')) : null;
         if (sc && sc.annotations) {
           sc.annotations = sc.annotations.filter(function (a) { return a.id !== aId; });
+          if (app.selectedAnnoId === aId) app.selectedAnnoId = null;
           renderScreenCards();
           refreshPreviewOnly();
         }
         return;
       }
 
+      var headBtn = e.target.closest('[data-arrow-head]');
+      if (headBtn) {
+        app.activeArrowHead = headBtn.getAttribute('data-arrow-head');
+        var hc = headBtn.closest('[data-card-scr]');
+        var hsc = hc ? findScreen(hc.getAttribute('data-card-scr')) : null;
+        if (hsc && app.selectedAnnoId) {
+          var sa = (hsc.annotations || []).filter(function (a) { return a.id === app.selectedAnnoId && a.type === 'arrow'; })[0];
+          if (sa) { sa.headStyle = app.activeArrowHead; refreshPreviewOnly(); }
+        }
+        renderScreenCards();
+        return;
+      }
+
+      var lineBtn = e.target.closest('[data-arrow-line]');
+      if (lineBtn) {
+        app.activeArrowLine = lineBtn.getAttribute('data-arrow-line');
+        var lc = lineBtn.closest('[data-card-scr]');
+        var lsc = lc ? findScreen(lc.getAttribute('data-card-scr')) : null;
+        if (lsc && app.selectedAnnoId) {
+          var la = (lsc.annotations || []).filter(function (a) { return a.id === app.selectedAnnoId && a.type === 'arrow'; })[0];
+          if (la) { la.lineStyle = app.activeArrowLine; refreshPreviewOnly(); }
+        }
+        renderScreenCards();
+        return;
+      }
+
+      var resetCurveBtn = e.target.closest('[data-reset-curve]');
+      if (resetCurveBtn) {
+        var rsc = findScreen(resetCurveBtn.getAttribute('data-scr-id'));
+        var rid = resetCurveBtn.getAttribute('data-reset-curve');
+        if (rsc) {
+          var ra = (rsc.annotations || []).filter(function (a) { return a.id === rid && a.type === 'arrow'; })[0];
+          if (ra) {
+            ra.cx = (ra.x1 + ra.x2) / 2;
+            ra.cy = (ra.y1 + ra.y2) / 2;
+            renderScreenCards();
+            refreshPreviewOnly();
+          }
+        }
+        return;
+      }
+
+      var fillBtn = e.target.closest('[data-rect-fill]');
+      if (fillBtn) {
+        app.activeRectFill = fillBtn.getAttribute('data-rect-fill');
+        var fc = fillBtn.closest('[data-card-scr]');
+        var fsc = fc ? findScreen(fc.getAttribute('data-card-scr')) : null;
+        if (fsc && app.selectedAnnoId) {
+          var fa = (fsc.annotations || []).filter(function (a) { return a.id === app.selectedAnnoId && a.type === 'rect'; })[0];
+          if (fa) { fa.fillMode = app.activeRectFill; refreshPreviewOnly(); }
+        }
+        renderScreenCards();
+        return;
+      }
+
       var toolBtn = e.target.closest('button[data-tool-mode]');
       if (toolBtn) {
         app.activeToolMode = toolBtn.getAttribute('data-tool-mode');
+        app.selectedAnnoId = null;
         renderScreenCards();
         return;
       }
@@ -675,6 +818,15 @@
       var kindBtn = e.target.closest('[data-set-kind]');
       if (kindBtn) {
         app.activePinKind = kindBtn.getAttribute('data-set-kind');
+        var kc = kindBtn.closest('[data-card-scr]');
+        var ksc = kc ? findScreen(kc.getAttribute('data-card-scr')) : null;
+        if (ksc && app.selectedAnnoId) {
+          var ka = (ksc.annotations || []).filter(function (a) { return a.id === app.selectedAnnoId; })[0];
+          if (ka && (ka.type === 'arrow' || ka.type === 'rect')) {
+            ka.tone = app.activePinKind;
+            refreshPreviewOnly();
+          }
+        }
         renderScreenCards();
         return;
       }
