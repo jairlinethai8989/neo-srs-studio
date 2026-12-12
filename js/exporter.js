@@ -99,8 +99,10 @@
       '  <header class="app-topbar">\n' +
       '    <div class="topbar-left">\n' +
       '      <div class="brand-group">\n' +
-      '        <div class="brand-badge">n</div>\n' +
-      '        <div class="brand-title">NEO SRS Spec <span class="brand-tag">' + esc(project.reqId) + '</span> <span class="brand-tag">' + esc(State.APP_VERSION || 'v1.2.0') + '</span></div>\n' +
+      (window.NeoSRS._defaultLogoDataUrl
+        ? '        <img src="' + esc(window.NeoSRS._defaultLogoDataUrl) + '" alt="NeoNetwork" class="brand-logo-img">\n'
+        : '        <div class="brand-badge">n</div>\n') +
+      '        <div class="brand-title">NEO SRS Spec <span class="brand-tag">' + esc(project.reqId) + '</span> <span class="brand-tag">' + esc(State.APP_VERSION || 'v1.3.1') + '</span></div>\n' +
       '      </div>\n' +
       '    </div>\n' +
       '    <div class="topbar-actions">\n' +

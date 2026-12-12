@@ -26,8 +26,9 @@
 
   function renderNeoLogoSvg(hf) {
     var esc = window.NeoSRS.State.escapeHtml;
-    var logoImg = hf.customLogoDataUrl
-      ? '<img src="' + esc(hf.customLogoDataUrl) + '" alt="Logo" style="max-height:36px;max-width:110px;object-fit:contain;display:block;">'
+    var logoSrc = hf.customLogoDataUrl || window.NeoSRS._defaultLogoDataUrl || '';
+    var logoImg = logoSrc
+      ? '<img src="' + esc(logoSrc) + '" alt="NeoNetwork" style="max-height:40px;max-width:110px;object-fit:contain;display:block;">'
       : (
           '<svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">' +
             '<defs>' +

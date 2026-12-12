@@ -153,6 +153,20 @@ body {
   min-width: 0;
 }
 
+.brand-logo-img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .brand-logo-img {
+  background: #ffffff;
+  padding: 2px 4px;
+}
+
 .brand-badge {
   width: 28px;
   height: 28px;
@@ -169,7 +183,21 @@ body {
   flex-shrink: 0;
 }
 
-[data-theme="dark"] .brand-badge {
+[data-theme="dark"] .brand-logo-img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .brand-logo-img {
+  background: #ffffff;
+  padding: 2px 4px;
+}
+
+.brand-badge {
   background: #2563eb;
 }
 
