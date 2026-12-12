@@ -1,0 +1,14 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Environment & Secrets (IP-MS-15 5.4.2)
+.env
+.env.*
+
+# Dependencies & Build/Deploy Caches
+node_modules/
+.vercel/
+dist/

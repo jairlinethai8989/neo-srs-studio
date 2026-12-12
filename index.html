@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEO Smart SRS Studio — ระบบสร้างเอกสาร SRS อัตโนมัติ (FM-SA-01-01)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261212-6">
+</head>
+<body>
+  <!-- Top Studio Bar -->
+  <header class="app-topbar">
+    <div class="brand-group">
+      <div class="brand-badge" aria-hidden="true">n</div>
+      <div class="brand-titles">
+        <div class="brand-title">
+          NEO Smart SRS Studio
+          <span class="brand-tag">Standalone</span>
+        </div>
+        <div class="brand-subtitle">กรอกครั้งเดียว • ภาพต้นฉบับไม่บีบอัด 100% • ออกฟอร์ม FM-SA-01-01 &amp; ไฟล์ซูมสำหรับโปรแกรมเมอร์</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="save-indicator">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="save-status-text">พร้อมใช้งาน (Offline)</span>
+      </div>
+      <button type="button" class="btn btn-ghost-dark" id="btn-new-srs" title="ล้างข้อมูลเพื่อเริ่มสร้าง SRS ใบใหม่">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        เอกสารใหม่
+      </button>
+      <button type="button" class="btn btn-ghost-dark" id="btn-load-demo" title="โหลดตัวอย่างจริง Main Setting">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+        ตัวอย่างจริง
+      </button>
+      <button type="button" class="btn btn-ghost-dark" id="btn-open-json" title="เปิดไฟล์โปรเจกต์ .neosrs.json">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+        เปิดไฟล์
+      </button>
+      <button type="button" class="btn btn-ghost-dark" id="btn-save-json" title="บันทึกโปรเจกต์ไว้แก้ไขต่อ">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        บันทึกโปรเจกต์
+      </button>
+      <input type="file" id="hidden-json-import" accept=".json,application/json" style="display:none;">
+
+      <span class="topbar-divider" aria-hidden="true"></span>
+
+      <button type="button" class="btn btn-emerald" id="btn-export-html">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        ส่งออก HTML ให้โปรแกรมเมอร์
+      </button>
+      <button type="button" class="btn btn-primary" id="btn-print-pdf">
+        <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        บันทึก PDF (FM-SA-01-01)
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Studio -->
+  <main class="workspace" id="main-workspace">
+    <!-- Left Pane: Fast Single-Input Editor -->
+    <aside class="editor-pane" aria-label="ฟอร์มกรอกข้อมูล SRS อัตโนมัติ">
+      <div class="editor-topbar">
+        <span class="editor-topbar-title">พื้นที่กรอกข้อมูล (ลากขอบขวาเพื่อปรับขนาดได้)</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-expand" title="ขยายพื้นที่กรอกข้อมูลเต็มจอ / ย่อกลับ">
+          <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          ขยายเต็มจอ
+        </button>
+      </div>
+      <div class="editor-scroll">
+
+        <!-- Step 1: Document & Screen Info (Type Once -> Auto-fills 6 places!) -->
+        <section class="panel-card" data-section="1">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="panel-step">1</span> ข้อมูลหลัก (กรอกครั้งเดียว กระจายทุกหน้า)</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-hf-settings" title="ตั้งค่าโลโก้ หัวกระดาษ และท้ายกระดาษเอกสาร A4">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              หัว-ท้ายกระดาษ
+            </button>
+          </div>
+          <div class="panel-body">
+            <div class="field-grid-3">
+              <div class="field">
+                <label for="inp-req-id">รหัสอ้างอิง (REQ ID)</label>
+                <input type="text" id="inp-req-id" class="mono-input" placeholder="SRS-691208-01">
+              </div>
+              <div class="field">
+                <label for="inp-version">เวอร์ชัน</label>
+                <input type="text" id="inp-version" class="mono-input" placeholder="1.0">
+              </div>
+              <div class="field">
+                <label for="inp-status">สถานะงาน</label>
+                <select id="inp-status">
+                  <option value="ร่างเอกสาร (Draft)">ร่างเอกสาร (Draft)</option>
+                  <option value="พร้อมส่งโปรแกรมเมอร์">พร้อมส่งโปรแกรมเมอร์</option>
+                  <option value="กำลังพัฒนา (In Dev)">กำลังพัฒนา (In Dev)</option>
+                  <option value="รอทดสอบ UAT">รอทดสอบ UAT</option>
+                  <option value="เสร็จสมบูรณ์ (Done)">เสร็จสมบูรณ์ (Done)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-grid-2">
+              <div class="field">
+                <label for="inp-module">ระบบ / โมดูลหลัก</label>
+                <input type="text" id="inp-module" list="list-modules" placeholder="เช่น ผู้ดูแลระบบ">
+                <datalist id="list-modules"></datalist>
+              </div>
+              <div class="field">
+                <label for="inp-screen-path">หน้าจอ / ตำแหน่งเมนู</label>
+                <input type="text" id="inp-screen-path" list="list-screen-paths" placeholder="เช่น ผู้ดูแลระบบ / Main Setting">
+                <datalist id="list-screen-paths"></datalist>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label for="inp-summary">สรุปวัตถุประสงค์ / ขอบเขตงาน</label>
+                <label style="font-weight:500;font-size:11.5px;color:#1d5bbf;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+                  <input type="checkbox" id="inp-auto-summary" checked>
+                  <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  รวมข้อความจากหมุดอัตโนมัติ
+                </label>
+              </div>
+              <textarea id="inp-summary" placeholder="ระบบจะรวมข้อความสรุปจากหมุดแก้ไขด้านล่างมาเติมให้เอง หรือพิมพ์เองได้..."></textarea>
+            </div>
+
+            <div class="field-grid-3">
+              <div class="field">
+                <label for="inp-author">ผู้จัดทำ (SA)</label>
+                <input type="text" id="inp-author" placeholder="ชื่อ-นามสกุล">
+              </div>
+              <div class="field">
+                <label for="inp-doc-date">วันที่ (พ.ศ.)</label>
+                <div class="date-input-wrap">
+                  <input type="text" id="inp-doc-date" placeholder="12/12/2569">
+                  <button type="button" class="date-picker-btn" id="btn-open-calendar" aria-label="เลือกวันที่จากปฏิทิน" title="เลือกวันที่จากปฏิทิน">
+                    <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  </button>
+                  <input type="date" id="inp-doc-date-picker" class="date-native-hidden" aria-label="ปฏิทินเลือกวันที่">
+                </div>
+              </div>
+              <div class="field">
+                <label for="inp-doc-no">เลขแบบฟอร์ม ISO</label>
+                <input type="text" id="inp-doc-no" class="mono-input" value="FM-SA-01-01 (REV.00)">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: Topics, Screenshots & Vector Pin Annotator -->
+        <section class="panel-card" data-section="2">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="panel-step">2</span> หัวข้อแก้ไข &amp; รูปหน้าจอ</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-topic" title="เพิ่มหัวข้อใหม่ทันทีโดยไม่ต้องมีรูปภาพ">
+              <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              เพิ่มหัวข้อ
+            </button>
+          </div>
+          <div class="panel-body">
+            <div class="paste-dropzone" id="paste-dropzone" role="button" tabindex="0" aria-label="คลิกหรือกด Ctrl+V เพื่อวางภาพหน้าจอ">
+              <div class="paste-icon-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </div>
+              <div class="paste-dropzone-title">กด <span class="kbd">Ctrl</span> + <span class="kbd">V</span> เพื่อวางรูปแคปหน้าจอทันที</div>
+              <div class="paste-dropzone-sub">หรือคลิกที่นี่ / ลากไฟล์ PNG, JPG มาวาง (เก็บพิกเซลต้นฉบับ 100%)</div>
+              <input type="file" id="hidden-screen-upload" accept="image/png,image/jpeg,image/webp" style="display:none;">
+            </div>
+
+            <div class="screen-list" id="screens-editor-host"></div>
+          </div>
+        </section>
+
+        <!-- Step 3: 1-Click Technical & ISO 27001 (IP-MS-15) Security Presets -->
+        <section class="panel-card" data-section="3">
+          <div class="panel-header">
+            <h2 class="panel-title"><span class="panel-step">3</span> เงื่อนไขเทคนิค &amp; ความปลอดภัย (IP-MS-15)</h2>
+          </div>
+          <div class="panel-body">
+            <div class="field-hint">คลิกเลือกหัวข้อที่เกี่ยวข้อง ระบบจะเติมข้อกำหนดมาตรฐาน ISO 27001 ให้โปรแกรมเมอร์อัตโนมัติ:</div>
+            <div class="chip-grid" id="iso-chips-host"></div>
+            <div class="field">
+              <label for="inp-tech-note">หมายเหตุทางเทคนิคเพิ่มเติมถึงโปรแกรมเมอร์ (ถ้ามี)</label>
+              <input type="text" id="inp-tech-note" placeholder="เช่น ใช้ Component Modal เดียวกับหน้าแก้ไขผู้ใช้งาน">
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <div class="workspace-resizer" id="workspace-resizer" role="separator" aria-orientation="vertical" aria-label="ลากเพื่อปรับความกว้างหน้ากรอกข้อมูล" title="ลากเพื่อปรับขนาด / ดับเบิลคลิกเพื่อรีเซ็ต"></div>
+
+    <!-- Right Pane: Dual Real-Time Preview (Interactive Dev View + Official FM-SA-01-01 A4) -->
+    <section class="preview-pane" aria-label="พื้นที่แสดงตัวอย่างเอกสารแบบเรียลไทม์">
+      <div class="preview-bar">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="mode-btn-dev" role="tab">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            มุมมองส่งโปรแกรมเมอร์ (ซูมชัด 100%)
+          </button>
+          <button type="button" class="mode-tab" id="mode-btn-a4" role="tab">
+            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            เอกสารมาตรฐาน FM-SA-01-01 (A4)
+          </button>
+        </div>
+        <div class="preview-tools">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <span>คลิกที่รูปภาพใดก็ได้เพื่อเปิดโหมดซูม 100%–500%</span>
+        </div>
+      </div>
+
+      <div class="preview-scroll" id="preview-scroll-area">
+        <div id="preview-dev-host"></div>
+        <div id="preview-a4-host" style="display:none;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Resolution Pixel Pan & Zoom Lightbox -->
+  <div class="lightbox" id="pixel-lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <div id="lb-title" style="font-weight:500;font-size:13.5px;">ภาพหน้าจอความละเอียดต้นฉบับ (Lossless 100%)</div>
+      <div class="lightbox-controls">
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="lb-toggle-pins">ซ่อนกรอบชี้จุด</button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="lb-zoom-out" aria-label="ซูมออก">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <span id="lb-zoom-label" style="font-family:var(--font-mono);min-width:52px;text-align:center;font-size:12.5px;">100%</span>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="lb-zoom-in" aria-label="ซูมเข้า">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost-dark btn-sm" id="lb-zoom-reset">รีเซ็ต 100%</button>
+        <button type="button" class="btn btn-primary btn-sm" id="lb-close">
+          <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          ปิด (Esc)
+        </button>
+      </div>
+    </div>
+    <div class="lightbox-viewport" id="lb-viewport">
+      <div class="lightbox-canvas-wrap" id="lb-canvas-wrap">
+        <img id="lb-image" src="" alt="ภาพหน้าจอความละเอียดสูง">
+        <div id="lb-overlay-host"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Footer Customization Modal -->
+  <div class="modal-backdrop" id="hf-modal" role="dialog" aria-modal="true" aria-labelledby="hf-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="hf-modal-title">
+          <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          ตั้งค่าหัวกระดาษ และ ท้ายกระดาษ (เอกสาร A4)
+        </h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-hf-close" aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span>หัวกระดาษ (Page Header)</span>
+            <label style="font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="hf-show-header" checked> แสดงหัวกระดาษ
+            </label>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="hf-company-th">ชื่อบริษัท (ไทย)</label>
+              <input type="text" id="hf-company-th" placeholder="บริษัท นีโอเน็ตเวิร์ค จำกัด">
+            </div>
+            <div class="field">
+              <label for="hf-company-en">ชื่อย่อหัวกระดาษ (อังกฤษ)</label>
+              <input type="text" id="hf-company-en" placeholder="NEO NETWORK">
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="hf-company-en-cover">ชื่อบริษัทหน้าปก (อังกฤษ)</label>
+              <input type="text" id="hf-company-en-cover" placeholder="Neo network Co.,Ltd">
+            </div>
+            <div class="field">
+              <label for="hf-subtitle">ชื่อเอกสารใต้โลโก้ / หน้าปก</label>
+              <input type="text" id="hf-subtitle" placeholder="Software Requirement Specification">
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="hf-confidentiality">ระดับชั้นความลับ</label>
+              <input type="text" id="hf-confidentiality" placeholder="Internal Use Only">
+            </div>
+            <div class="field">
+              <label>โลโก้หัวกระดาษ</label>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  อัปโหลดโลโก้เอง
+                  <input type="file" id="hf-logo-upload" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                </label>
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-hf-clear-logo">ใช้โลโก้ Neo เดิม</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-checks">
+            <label><input type="checkbox" id="hf-show-reqid" checked> แสดงรหัสงานอ้างอิงบนหัวกระดาษ</label>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <div class="modal-section-title">
+            <span>ท้ายกระดาษ (Page Footer)</span>
+            <label style="font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="hf-show-footer" checked> แสดงท้ายกระดาษ
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="hf-footer-text">ข้อความท้ายกระดาษ (ที่อยู่ / โทรศัพท์ / ข้อมูลติดต่อ)</label>
+            <textarea id="hf-footer-text" rows="2" placeholder="บริษัท นีโอเน็ตเวิร์ค จำกัด ..."></textarea>
+          </div>
+
+          <div class="modal-checks">
+            <label><input type="checkbox" id="hf-show-page-num" checked> แสดงเลขหน้า (หน้า 1 / N)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-hf-reset">รีเซ็ตค่าเริ่มต้น Neo Network</button>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn btn-secondary" id="btn-hf-save-default">บันทึกเป็นค่าเริ่มต้นของเครื่อง</button>
+          <button type="button" class="btn btn-primary" id="btn-hf-done">เสร็จสิ้น</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-box" id="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Classic Scripts (Works both via double-click file:// AND http:// server!) -->
+  <script src="js/styles-cache.js?v=20261212-6"></script>
+  <script src="js/icons.js?v=20261212-6"></script>
+  <script src="js/state.js?v=20261212-6"></script>
+  <script src="js/demo-data.js?v=20261212-6"></script>
+  <script src="js/annotator.js?v=20261212-6"></script>
+  <script src="js/renderer.js?v=20261212-6"></script>
+  <script src="js/exporter.js?v=20261212-6"></script>
+  <script src="js/app.js?v=20261212-6"></script>
+</body>
+</html>
