@@ -5,6 +5,7 @@
 (function () {
   'use strict';
 
+  var APP_VERSION = 'v1.1.0';
   var ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
   var MAX_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB per lossless screenshot
 
@@ -317,6 +318,7 @@
 
   window.NeoSRS = window.NeoSRS || {};
   window.NeoSRS.State = {
+    APP_VERSION: APP_VERSION,
     MODULE_PRESETS: MODULE_PRESETS,
     SCREEN_PATH_PRESETS: SCREEN_PATH_PRESETS,
     ISO_SECURITY_PRESETS: ISO_SECURITY_PRESETS,

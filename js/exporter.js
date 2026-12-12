@@ -100,7 +100,7 @@
       '    <div class="brand-group">\n' +
       '      <div class="brand-badge">n</div>\n' +
       '      <div class="brand-titles">\n' +
-      '        <div class="brand-title">NEO Smart SRS — Interactive Spec <span class="brand-tag">' + esc(project.reqId) + '</span></div>\n' +
+      '        <div class="brand-title">NEO Smart SRS — Interactive Spec <span class="brand-tag">' + esc(project.reqId) + '</span> <span class="brand-tag">' + esc(State.APP_VERSION || 'v1.1.0') + '</span></div>\n' +
       '        <div class="brand-subtitle">ไฟล์สเปกความละเอียดต้นฉบับ 100% สำหรับโปรแกรมเมอร์ และเอกสาร ' + esc(project.docNo) + '</div>\n' +
       '      </div>\n' +
       '    </div>\n' +
