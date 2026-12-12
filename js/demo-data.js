@@ -427,6 +427,8 @@
     var refModal = renderRefSignatureModalDataUrl();
 
     var project = {
+      isDemo: true,
+      demoVersion: '1.4.0',
       docNo: 'FM-SA-01-01 (REV.00)',
       reqId: 'SRS-691208-01',
       confidentiality: 'Internal Use Only',
@@ -436,25 +438,59 @@
       status: 'พร้อมส่งโปรแกรมเมอร์',
       moduleName: 'ผู้ดูแลระบบ',
       screenPath: 'ผู้ดูแลระบบ / Main Setting',
-      summary: 'ปรับปรุงให้สามารถอัปโหลดลายเซ็นได้เหมือนหน้าแก้ไขผู้ใช้งาน, แก้ไขปุ่ม Logout ทับซ้อน',
+      summary: 'แก้ไขปุ่ม Logout ซ้ำซ้อน 2 จุดในหน้าเดียว, ปรับปรุงให้สามารถอัปโหลดลายเซ็นได้เหมือนหน้าแก้ไขผู้ใช้งาน, กำหนดสิทธิ์และบันทึกประวัติการใช้งาน',
       autoSyncSummary: true,
       selectedIsoIds: ['upload_val', 'rbac_auth', 'audit_log', 'pdpa_storage', 'safe_error_test'],
       customTechNote: 'ใช้ Component Modal นำเข้าลายเซ็นตัวเดียวกับหน้า ผู้ดูแลระบบ/แก้ไขผู้ใช้งาน เพื่อลดโค้ดซ้ำซ้อน',
       screens: [
         {
           id: 'scr_demo_1',
-          subScreenTitle: 'ผู้ดูแลระบบ / Main Setting (แถบเมนูด้านบน)',
+          subScreenTitle: 'ผู้ดูแลระบบ / Main Setting (ตัวอย่าง: ปักหมุด + Spotlight + ลูกศรโค้งประ + ข้อความ + กรอบเปล่า)',
           imageDataUrl: shot1,
           imageWidth: 1920,
           imageHeight: 1080,
+          spotlight: true,
+          annotations: [
+            {
+              id: 'ar_demo_1',
+              type: 'arrow',
+              tone: 'fix',
+              headStyle: 'single',
+              lineStyle: 'dashed',
+              x1: 0.925,
+              y1: 0.055,
+              cx: 0.965,
+              cy: 0.195,
+              x2: 0.918,
+              y2: 0.245
+            },
+            {
+              id: 'co_demo_1',
+              type: 'callout',
+              tone: 'fix',
+              x: 0.67,
+              y: 0.145,
+              text: 'ลบปุ่ม Logout ด้านบนออก (ซ้ำกับเมนูด้านล่าง)'
+            },
+            {
+              id: 'rc_demo_1',
+              type: 'rect',
+              tone: 'change',
+              fillMode: 'tinted',
+              x: 0.895,
+              y: 0.962,
+              w: 0.10,
+              h: 0.036
+            }
+          ],
           pins: [
             {
               id: 'pin_demo_1',
               kind: 'fix',
               x: 0.79,
               y: 0.01,
-              w: 0.165,
-              h: 0.27,
+              w: 0.175,
+              h: 0.275,
               menuName: 'แถบเมนูมุมขวาบน / ปุ่ม Logout',
               shortTitle: 'แก้ไขปุ่ม Logout ซ้ำซ้อน 2 จุดในหน้าเดียว',
               detail: 'ที่หน้าจอ ผู้ดูแลระบบ / Main Setting มีปุ่ม "Logout" บนแถบด้านบน และปุ่ม "ออกจากระบบ" ในเมนูโปรไฟล์ซ้ำซ้อนกัน 2 จุดในหน้าเดียว ให้เอาปุ่ม "Logout" บนแถบมุมขวาบนออก คงไว้เฉพาะปุ่ม "ออกจากระบบ" ในเมนู Dropdown',
@@ -465,23 +501,89 @@
         },
         {
           id: 'scr_demo_2',
-          subScreenTitle: 'ผู้ดูแลระบบ / Main Setting / แก้ไข Profile',
+          subScreenTitle: 'ผู้ดูแลระบบ / Main Setting / แก้ไข Profile (ตัวอย่าง: ปักหมุด + ลูกศรสองหัว + กรอบใส/ทึบ + ข้อความ + เบลอ + ภาพต้นแบบ)',
           imageDataUrl: shot2,
           imageWidth: 1920,
           imageHeight: 1080,
+          spotlight: false,
+          annotations: [
+            {
+              id: 'ar_demo_2',
+              type: 'arrow',
+              tone: 'add',
+              headStyle: 'double',
+              lineStyle: 'solid',
+              x1: 0.345,
+              y1: 0.685,
+              cx: 0.382,
+              cy: 0.725,
+              x2: 0.422,
+              y2: 0.685
+            },
+            {
+              id: 'co_demo_2',
+              type: 'callout',
+              tone: 'add',
+              x: 0.39,
+              y: 0.77,
+              text: 'เพิ่มปุ่มนำเข้าลายเซ็นขนาดเท่ากันข้างปุ่มเดิม'
+            },
+            {
+              id: 'rc_demo_2',
+              type: 'rect',
+              tone: 'info',
+              fillMode: 'outline',
+              x: 0.312,
+              y: 0.478,
+              w: 0.128,
+              h: 0.132
+            },
+            {
+              id: 'bl_demo_1',
+              type: 'blur',
+              x: 0.468,
+              y: 0.482,
+              w: 0.215,
+              h: 0.045
+            }
+          ],
           pins: [
             {
               id: 'pin_demo_2',
               kind: 'add',
               x: 0.305,
-              y: 0.47,
+              y: 0.605,
               w: 0.165,
-              h: 0.205,
+              h: 0.072,
               menuName: 'หน้าต่างแก้ไข Profile / ปุ่มนำเข้าลายเซ็น',
               shortTitle: 'ปรับปรุงให้สามารถอัปโหลดลายเซ็นได้เหมือนหน้าแก้ไขผู้ใช้งาน',
               detail: 'ในหน้าต่าง "แก้ไข Profile" ข้างปุ่ม "สร้างลายเซ็น" ให้เพิ่มปุ่ม "นำเข้าลายเซ็น" เมื่อกดแล้วเปิด Modal เลือกไฟล์รูปภาพลายเซ็นและแสดงตัวอย่างก่อนบันทึก เหมือนหน้า ผู้ดูแลระบบ / แก้ไขผู้ใช้งาน',
               conditionNote: 'อนุญาตเฉพาะไฟล์ .png, .jpg ขนาดไม่เกิน 2 MB และบันทึกได้เฉพาะเจ้าของบัญชีตัวเอง (Self Profile)',
               refImageDataUrl: refModal
+            }
+          ]
+        },
+        {
+          id: 'scr_demo_3',
+          subScreenTitle: 'ข้อกำหนดเพิ่มเติมแบบข้อความ (ตัวอย่างหัวข้อที่ไม่มีภาพประกอบ)',
+          imageDataUrl: '',
+          imageWidth: 0,
+          imageHeight: 0,
+          spotlight: false,
+          annotations: [],
+          pins: [
+            {
+              id: 'pin_demo_3',
+              kind: 'change',
+              x: 0.1,
+              y: 0.1,
+              w: 0.2,
+              h: 0.15,
+              menuName: 'สิทธิ์ผู้ใช้งาน & Audit Log',
+              shortTitle: 'กำหนดสิทธิ์และบันทึกประวัติการใช้งาน',
+              detail: 'ตรวจสอบสิทธิ์เจ้าของบัญชีฝั่ง Server ก่อนอนุญาตให้อัปโหลดหรือเปลี่ยนลายเซ็น และบันทึกประวัติการแก้ไข (User ID, เวลา, ชื่อไฟล์) ลงตาราง Audit Log ทุกครั้ง',
+              conditionNote: 'ทดสอบบน Test Environment ด้วยข้อมูลจำลองเท่านั้นตามมาตรฐาน IP-MS-15',
+              refImageDataUrl: ''
             }
           ]
         }

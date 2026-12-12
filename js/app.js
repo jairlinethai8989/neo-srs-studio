@@ -1334,7 +1334,8 @@
     cacheStylesheetForOfflineExport();
 
     State.loadDraftFromDb().then(function (saved) {
-      if (saved && Array.isArray(saved.screens) && saved.screens.length > 0) {
+      var isOldDemo = saved && (saved.isDemo || saved.reqId === 'SRS-691208-01') && saved.demoVersion !== '1.4.0';
+      if (saved && Array.isArray(saved.screens) && saved.screens.length > 0 && !isOldDemo) {
         app.project = saved;
       } else {
         app.project = Demo.createDemoProject();
